@@ -73,14 +73,43 @@ Anonymous sharing outside Nextcloud is not enabled by this package.
 
 ## Nextcloud Assistant
 
-Use Nextcloud's existing Assistant in its top header. It does not currently have
-access to WeKan or its API, and its results are not saved to WeKan automatically.
+On Nextcloud 32, the existing header Assistant can use WeKan through Context
+Agent 2.13.0. This optional integration needs an updated WeKan ExApp image,
+the native bridge app and the customized Context Agent image in this repository:
+
+1. Install `nextcloud-app/wekan_assistant` in Nextcloud's writable
+   `custom_apps` directory and run `php occ app:enable wekan_assistant`.
+2. Build `docker build -t ghcr.io/wekan/nextcloud-context-agent:2.13.0-wekan
+   context-agent`. Make that image available to the HaRP deploy daemon.
+3. Give Nextcloud access to `context-agent/info.xml` and register Context Agent
+   with `php occ app_api:app:register context_agent YOUR_HARP_DAEMON --info-xml
+   /absolute/path/to/info.xml`, or update an existing installation with
+   `php occ app_api:app:update context_agent --info-xml /absolute/path/to/info.xml
+   --wait-finish`. Enable the WeKan tool category in Context Agent settings.
+4. Configure a tool-calling Task Processing provider. The existing Assistant
+   header button then accepts requests such as “Create a WeKan board named Test”.
+   Review and confirm the proposed action before it runs.
+
+The bridge accepts requests only from the authenticated Context Agent ExApp and
+derives the Nextcloud user from AppAPI, never from the model's arguments. WeKan's
+own API applies that user's board and site-administrator permissions. AppAPI
+trusts the Context Agent ExApp to act for its users, so install only a trusted
+Context Agent image and protect its credentials. Board
+creation and generic API calls always require confirmation; API discovery does
+not. The generic tool accepts JSON-object bodies and responses up to 1 MiB, not
+file uploads or streaming responses. API paths use unescaped ASCII path
+components, and query values may be percent-encoded. API discovery uses WeKan's
+generated schema, which may omit parameters; the board-creation tool explicitly
+supplies a title.
+An interrupted request or failed session cleanup may leave an action completed:
+verify the result before retrying.
 
 The Nextcloud administrator chooses the AI provider. For local processing,
 configure a local provider such as Ollama through Nextcloud's OpenAI/LocalAI
 integration, and verify that no remote provider is selected before submitting
 board data. The Assistant can also use cloud services, so its presence does not
-guarantee local processing.
+guarantee local processing. Other Context Agent tools can contact external
+services; disable them in its settings if data must remain local.
 
 ## Authentication
 
@@ -128,6 +157,8 @@ already shipped in the selected WeKan image, so its version stays with that imag
 ```sh
 mkdir -p .tools/tmp
 TMPDIR="$PWD/.tools/tmp" node --test tests/*.test.mjs
+docker run --rm --network none --entrypoint /opt/app/.venv/bin/python -i \
+  ghcr.io/wekan/nextcloud-context-agent:2.13.0-wekan - < tests/test_agent_tools.py
 ```
 
 Before production, test two Nextcloud users, configured admin privileges, denied
@@ -139,7 +170,7 @@ backup restoration. The WeKan repository also provides
 App Store signing keys, app registration, supported-version validation and
 production publication remain maintainer tasks. See
 [the release instructions](https://github.com/wekan/wekan/blob/main/docs/Design/Autoupdate/Nextcloud.md).
-AI, Deck synchronization and file/calendar integrations are separate future work.
+Deck synchronization and file/calendar integrations are separate future work.
 
 ## Protocol references and licenses
 

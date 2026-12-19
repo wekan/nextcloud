@@ -81,6 +81,11 @@ test('lifecycle, HTTP proxy, WebSocket transport, disable and persistent state',
     await new Promise(resolve => setTimeout(resolve, 10));
     assert.ok(calls.some(call => call[1] === 'ex-app/status' && call[2].progress === 100));
     assert.equal((await fetch(url + '/enabled?enabled=1', { method: 'PUT', headers: auth('') })).status, 200);
+    assert.equal((await fetch(url + '/_assistant/api', { method: 'POST' })).status, 401);
+    assert.equal((await fetch(url + '/_assistant/api', { method: 'POST', headers: auth('') })).status, 403);
+    assert.equal((await fetch(url + '/_assistant/api', { method: 'POST', headers: auth('alice') })).status, 415);
+    assert.equal((await fetch(url + '/_assistant/api', { method: 'POST',
+      headers: { ...auth('alice'), 'content-type': 'application/json' }, body: '{"method":"GET","path":"/api/../admin"}' })).status, 400);
     const response = await fetch(url + '/board?a=1', { headers: auth('alice') });
     assert.equal(await response.text(), '/nextcloud/exapps/wekan/board?a=1');
     assert.equal(requestHeaders['authorization-app-api'], undefined);

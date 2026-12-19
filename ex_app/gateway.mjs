@@ -2,6 +2,7 @@ import http from 'node:http';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { handleAgentApi } from './agent-api.mjs';
 
 export function configuration(env = process.env) {
   for (const key of ['APP_ID', 'APP_SECRET', 'APP_VERSION', 'APP_PORT', 'APP_PERSISTENT_STORAGE', 'NEXTCLOUD_URL']) {
@@ -163,6 +164,9 @@ export function createGateway({ config, key, backendPort, isReady, callOcs = (me
     }
     if (!enabled || !user) return json(res, 403, { error: 'WeKan is disabled or user authentication is missing' });
     if (url.pathname.startsWith('/_nextcloud/')) return json(res, 404, { error: 'Not found' });
+    if (url.pathname === '/_assistant/api') {
+      return handleAgentApi(req, res, { config, key, backendPort, userId: user });
+    }
     const upstream = http.request({ hostname: '127.0.0.1', port: backendPort, method: req.method,
       path: config.publicUrl.pathname.replace(/\/$/, '') + route,
       headers: proxyHeaders(req.headers, user, config, key) }, response => {

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<info>
+  <id>wekan_assistant</id>
+  <name>WeKan Assistant bridge</name>
+  <summary>User-bound WeKan tools for Nextcloud Assistant</summary>
+  <description>Routes Context Agent requests to WeKan using the authenticated Nextcloud user.</description>
+  <version>0.1.0</version>
+  <licence>mit</licence>
+  <namespace>WekanAssistant</namespace>
+  <category>integration</category>
+  <dependencies>
+    <php min-version="8.1"/>
+    <nextcloud min-version="32" max-version="32"/>
+  </dependencies>
+</info>
