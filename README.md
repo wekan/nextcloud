@@ -1,5 +1,23 @@
 # WeKan for Nextcloud
 
+## Remaining before App Store publication
+
+- Verify the actual Docker-deployed ExApp with HaRP FRP and certificate
+  installation, including a volume-preserving upgrade and backup restore.
+  The native 32–35 matrix is not a substitute for this container check.
+- Run the native `bash build.sh nextcloud-tests` matrix from the WeKan checkout
+  on Linux x86_64 after its documented bootstrap. The Assistant test additionally
+  needs its own configured local provider and fixture.
+- The optional Assistant bridge and customized Context Agent currently declare
+  Nextcloud 32 only. Test their authentication, permissions, confirmation and
+  board creation on newer versions before expanding their version metadata.
+  Their separate installation and distribution are not provided by the WeKan
+  ExApp Store workflow.
+- The maintainer must publish the companion changes and a compatible WeKan
+  release, obtain and register the `wekan` signing certificate, configure the
+  GitHub Actions secrets, and run the standalone Nextcloud App Store workflow.
+  Publishing is a separate human step.
+
 This repository packages WeKan as a Nextcloud AppAPI External App (ExApp).
 One container runs the authenticated AppAPI gateway, WeKan and the bundled
 wekan/FerretDB v1 SQLite database. HaRP carries HTTP and WebSocket/DDP traffic.
@@ -191,6 +209,11 @@ readiness, rejected identities and persistent disable state, including an OCS
 failure during deregistration. Runtime tests launch real child processes and
 parse the FRP configuration independently; metadata guards check USER routes and
 the image's capability/privilege boundaries.
+
+Run `python3 tests/bridge-container.py` with Docker to check installation and
+unauthorized and forged requests against Nextcloud 32 and 35. The 35 check
+temporarily changes the version ceiling only inside its disposable container;
+it does not establish full Assistant or user-authorization compatibility.
 
 The full native Nextcloud 32–35 browser matrix lives in the parent WeKan checkout:
 [setup, coverage and remaining container checks](https://github.com/wekan/wekan/blob/main/docs/Platforms/FOSS/Container/Docker/Nextcloud/README.md#local-and-deployment-validation).

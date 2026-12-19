@@ -27,6 +27,7 @@ test('the image requires the upstream capability and database and drops privileg
   assert.match(docker, /nextcloud-exapp-capability\.json/);
   assert.match(docker, /fs\.accessSync\('\/build\/ferretdb', fs\.constants\.X_OK\)/);
   assert.match(docker, /COPY ex_app/);
+  assert.match(docker, /^STOPSIGNAL SIGTERM$/m);
   assert.ok(!docker.includes('/var/run/docker.sock'));
   assert.ok(start.indexOf('process.setgroups([])') < start.indexOf("run(launcher"));
   assert.ok(start.indexOf('process.setuid(uid)') < start.indexOf('run(entryCommand, entryArgs, appEnv)'));

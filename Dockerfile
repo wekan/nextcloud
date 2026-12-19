@@ -31,5 +31,6 @@ COPY licenses /usr/share/doc/wekan-nextcloud/licenses
 COPY LICENSE /usr/share/doc/wekan-nextcloud/LICENSE
 # Root initializes the AppAPI volume; start.mjs then drops to the wekan UID/GID.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD ["/usr/local/bin/node", "/opt/wekan-nextcloud/ex_app/healthcheck.mjs"]
+STOPSIGNAL SIGTERM
 ENTRYPOINT ["node", "/opt/wekan-nextcloud/ex_app/start.mjs"]
 CMD []
