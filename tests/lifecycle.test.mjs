@@ -5,6 +5,7 @@ import net from 'node:net';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { configuration, createGateway } from '../ex_app/gateway.mjs';
 
 async function fixture(t, options = {}) {
@@ -84,9 +85,21 @@ test('system-only lifecycle, path prefix and asset handling reject invalid reque
   assert.equal((await f.request('/enabled?enabled=yes', '', 'PUT')).status, 400);
   assert.equal((await f.request('/enabled?enabled=1', '', 'GET')).status, 405);
   assert.equal((await f.request('/enabled?enabled=true', '', 'PUT')).status, 200);
+  assert.ok(f.calls.some(([method, endpoint, data]) => method === 'DELETE' && endpoint === 'api/v1/ui/script' && data.path === 'js/menu.js'));
+  assert.ok(f.calls.some(([method, endpoint, data]) => method === 'POST' && endpoint === 'api/v1/ui/script' && data.path === 'js/menu'));
   assert.equal(await (await f.request('/cloud/exapps/wekan/board?x=1', 'alice')).text(), '/cloud/exapps/wekan/board?x=1');
-  const asset = await (await f.request('/js/menu.js')).text();
-  assert.match(asset, /\/cloud\/exapps\/wekan\//);
+  const response = await f.request('/js/menu.js');
+  assert.match(response.headers.get('content-type'), /javascript/);
+  const asset = await response.text();
+  const frame = { style: {} };
+  let mounted;
+  const document = { readyState: 'complete',
+    querySelector: selector => selector === '#content #content' ? { replaceChildren: element => { mounted = element; } } : null,
+    createElement: tag => { assert.equal(tag, 'iframe'); return frame; } };
+  vm.runInNewContext(asset, { document, console });
+  assert.equal(mounted, frame);
+  assert.equal(frame.src, '/cloud/exapps/wekan/');
+  assert.equal(frame.title, 'WeKan');
   assert.ok(!asset.includes(f.config.secret));
   assert.equal((await f.request('/_nextcloud/health', 'alice')).status, 404);
   assert.equal((await f.request('/')).status, 403);

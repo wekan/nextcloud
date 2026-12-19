@@ -64,9 +64,10 @@ nobody WeKan site-administrator rights. Ordinary users can still use boards.
 The first visiting user never gains site-administrator privileges automatically.
 When changing the list, restart/redeploy the container and reconnect clients.
 
-Enabling the app registers **WeKan** in Nextcloud's navigation. That menu opens
-`/exapps/wekan/` (under the Nextcloud subdirectory, if any). It uses Nextcloud's
-existing authenticated session; no second WeKan password or OIDC setup is needed.
+Enabling the app registers **WeKan** in Nextcloud's navigation. That menu embeds
+`/exapps/wekan/` below the Nextcloud header (under the Nextcloud subdirectory, if
+any). It uses Nextcloud's existing authenticated session; no second WeKan password
+or OIDC setup is needed.
 AppAPI routes require a logged-in Nextcloud user, including public WeKan boards.
 Anonymous sharing outside Nextcloud is not enabled by this package.
 

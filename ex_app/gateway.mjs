@@ -131,8 +131,9 @@ export function createGateway({ config, key, backendPort, isReady, callOcs = (me
         // must not resurrect the previous enabled state on process restart.
         if (!enable) fs.writeFileSync(enabledFile, JSON.stringify({ enabled: false }), { mode: 0o600 });
         const method = enable ? 'POST' : 'DELETE';
+        if (enable) await callOcs('DELETE', 'api/v1/ui/script', { type: 'top_menu', name: 'wekan', path: 'js/menu.js' });
         await callOcs(method, 'api/v1/ui/top-menu', enable ? { name: 'wekan', displayName: 'WeKan', icon: 'img/app.svg', adminRequired: 0 } : { name: 'wekan' });
-        await callOcs(method, 'api/v1/ui/script', { type: 'top_menu', name: 'wekan', path: 'js/menu.js' });
+        await callOcs(method, 'api/v1/ui/script', { type: 'top_menu', name: 'wekan', path: 'js/menu' });
         fs.writeFileSync(enabledFile, JSON.stringify({ enabled: enable }), { mode: 0o600 });
         enabled = enable;
         return json(res, 200, { error: '' });
@@ -141,7 +142,20 @@ export function createGateway({ config, key, backendPort, isReady, callOcs = (me
     // AppAPI fetches registered assets using system authentication.
     if (req.method === 'GET' && url.pathname === '/js/menu.js') {
       res.writeHead(200, { 'Content-Type': 'application/javascript', 'Cache-Control': 'no-store' });
-      return res.end(`window.location.replace(window.location.origin + ${JSON.stringify(config.publicUrl.pathname)});`);
+      return res.end(`(() => {
+  const mount = () => {
+    const container = document.querySelector('#content #content');
+    if (!container) { console.error('WeKan: Nextcloud content container not found'); return; }
+    const frame = document.createElement('iframe');
+    frame.title = 'WeKan';
+    frame.src = ${JSON.stringify(config.publicUrl.pathname)};
+    Object.assign(frame.style, { position: 'fixed', top: 'var(--header-height, 50px)', left: '0',
+      width: '100%', height: 'calc(100vh - var(--header-height, 50px))', border: '0' });
+    container.replaceChildren(frame);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+  else mount();
+})();`);
     }
     if (req.method === 'GET' && url.pathname === '/img/app.svg') {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
