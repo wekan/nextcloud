@@ -105,37 +105,19 @@ test('system-only lifecycle, path prefix and asset handling reject invalid reque
   assert.equal((await f.request('/')).status, 403);
 });
 
-test('Assistant receives only the explicitly selected WeKan text', async t => {
+test('the native Assistant does not add a toolbar above WeKan', async t => {
   const f = await fixture(t);
   const asset = await (await f.request('/js/menu.js')).text();
-  const frame = { style: {}, contentDocument: {
-    activeElement: { value: 'private chosen remaining', selectionStart: 8, selectionEnd: 14 },
-    getSelection: () => 'selected visible text',
-  } };
-  const toolbar = { style: {}, appendChild: element => { toolbar.button = element; } };
-  const button = { dataset: {}, addEventListener: (_, listener) => { button.click = listener; } };
+  const frame = { style: {} };
   const mounted = [];
   const document = { readyState: 'interactive',
-    querySelector: () => ({ replaceChildren: element => { mounted.push(element); },
-      appendChild: element => { mounted.push(element); } }),
-    createElement: tag => ({ iframe: frame, div: toolbar, button })[tag] };
-  let request;
-  let onLoad;
-  const window = { t: (_, text) => text, alert: () => assert.fail('unexpected Assistant error'),
-    addEventListener: (event, listener) => { assert.equal(event, 'load'); onLoad = listener; } };
+    querySelector: () => ({ replaceChildren: element => { mounted.push(element); } }),
+    createElement: tag => { assert.equal(tag, 'iframe'); return frame; } };
+  const window = { OCA: { Assistant: { openAssistantForm: () => assert.fail('unexpected Assistant call') } } };
   vm.runInNewContext(asset, { document, window, console });
-  assert.equal(mounted[0], frame);
-  assert.equal(mounted.length, 1);
-  window.OCA = { Assistant: { openAssistantForm: options => { request = options; return Promise.resolve(); } } };
-  onLoad();
-  assert.equal(mounted[1], toolbar);
-  assert.equal(request, undefined);
-  button.click();
-  assert.equal(request.appId, 'wekan');
-  assert.equal(request.inputs.input, 'chosen');
-  frame.contentDocument.activeElement = {};
-  button.click();
-  assert.equal(request.inputs.input, 'selected visible text');
+  assert.deepEqual(mounted, [frame]);
+  assert.equal(frame.style.top, 'var(--header-height, 50px)');
+  assert.equal(frame.style.height, 'calc(100vh - var(--header-height, 50px))');
 });
 
 test('WebSocket upgrades reject absent auth, wrong origin, system identity and non-DDP paths', async t => {

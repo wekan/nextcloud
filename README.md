@@ -73,16 +73,14 @@ Anonymous sharing outside Nextcloud is not enabled by this package.
 
 ## Nextcloud Assistant
 
-When Nextcloud Assistant is enabled, the embedded page offers an Assistant
-button. Select text in WeKan before clicking it to prefill the Assistant form;
-review the input and start the task there. Results are not saved to WeKan
-automatically. Without Assistant, the toolbar is not shown.
+Use Nextcloud's existing Assistant in its top header. It does not currently have
+access to WeKan or its API, and its results are not saved to WeKan automatically.
 
 The Nextcloud administrator chooses the AI provider. For local processing,
 configure a local provider such as Ollama through Nextcloud's OpenAI/LocalAI
 integration, and verify that no remote provider is selected before submitting
-board data. The Assistant can also use cloud services; the WeKan button does
-not guarantee local processing.
+board data. The Assistant can also use cloud services, so its presence does not
+guarantee local processing.
 
 ## Authentication
 
