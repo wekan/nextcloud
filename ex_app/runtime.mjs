@@ -1,6 +1,20 @@
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 
+export function wekanAccount(passwd) {
+  const entries = passwd.split('\n').filter(line => line.startsWith('wekan:'));
+  if (entries.length !== 1) throw new Error('Expected exactly one wekan account');
+  const fields = entries[0].split(':');
+  if (fields.length !== 7 || !/^[0-9]+$/.test(fields[2]) || !/^[0-9]+$/.test(fields[3])) {
+    throw new Error('Invalid wekan account');
+  }
+  const uid = Number(fields[2]);
+  const gid = Number(fields[3]);
+  if (!Number.isSafeInteger(uid) || !Number.isSafeInteger(gid) || uid < 1 || gid < 1 ||
+      uid >= 0xffffffff || gid >= 0xffffffff) throw new Error('Invalid wekan account');
+  return { uid, gid };
+}
+
 export function backendEnvironment(config, key, backendPort, databasePort, inherited = process.env) {
   const env = { ...inherited };
   for (const name of ['APP_SECRET', 'HP_SHARED_KEY', 'MONGO_URL_FILE', 'MONGO_OPLOG_URL']) delete env[name];

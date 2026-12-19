@@ -5,9 +5,15 @@ One container runs the authenticated AppAPI gateway, WeKan and the bundled
 wekan/FerretDB v1 SQLite database. HaRP carries HTTP and WebSocket/DDP traffic.
 No MongoDB container, Docker socket mount, or external database is required.
 
-The implementation has local HTTP/WebSocket and authentication tests. A real
-Nextcloud/HaRP installation and a Docker image build still need validation
-before an App Store production release.
+The ARM64 image has been tested with Nextcloud 32 and HaRP direct-connect:
+Nextcloud sign-in, WeKan's WebSocket connection and session reload passed.
+FRP, other architectures and production deployment still need validation
+before an App Store release.
+
+On Nextcloud 32, HaRP's certificate installer invokes utilities absent from the
+distroless WeKan image, so FRP certificates are not installed. Do not rely on
+FRP deployment until this is resolved. Direct-connect mode avoids FRP and is
+for an isolated trusted network; it does not provide FRP's mutual TLS.
 
 ## Requirements
 
@@ -88,7 +94,7 @@ it also holds the FRP tunnel configuration and any injected TLS credentials. The
 
 | Container path | Contents |
 | --- | --- |
-| `$APP_PERSISTENT_STORAGE/wekan/files/db` | FerretDB SQLite |
+| `$APP_PERSISTENT_STORAGE/wekan/files/db` | FerretDB SQLite and its process state |
 | `$APP_PERSISTENT_STORAGE/wekan/files/attachments` | Attachments |
 | `$APP_PERSISTENT_STORAGE/wekan/files/avatars` | Avatars |
 | `$APP_PERSISTENT_STORAGE/nextcloud-enabled.json` | AppAPI enabled state |

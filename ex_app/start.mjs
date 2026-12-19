@@ -2,15 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import net from 'node:net';
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { configuration, createGateway } from './gateway.mjs';
-import { backendEnvironment, supervise, frpConfiguration } from './runtime.mjs';
+import { backendEnvironment, supervise, frpConfiguration, wekanAccount } from './runtime.mjs';
 
 const config = configuration();
 const key = randomBytes(32).toString('hex');
-const uid = Number(execFileSync('id', ['-u', 'wekan'], { encoding: 'utf8' }).trim());
-const gid = Number(execFileSync('id', ['-g', 'wekan'], { encoding: 'utf8' }).trim());
+const { uid, gid } = wekanAccount(fs.readFileSync('/etc/passwd', 'utf8'));
 for (const dir of [config.storage, config.writable, path.join(config.writable, 'files'),
   ...['db', 'attachments', 'avatars'].map(name => path.join(config.writable, 'files', name))]) {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -78,7 +76,7 @@ const appEnv = backendEnvironment(config, key, backendPort, databasePort);
 // child exiting shuts down the whole container so Docker can restart it.
 const launcher = fs.existsSync('/build/cpu-exec') ? '/build/cpu-exec' : '/build/ferretdb';
 const dbArgs = ['--handler=sqlite', `--sqlite-url=file:${databaseDir}/`,
-  `--listen-addr=127.0.0.1:${databasePort}`, '--telemetry=disable'];
+  `--state-dir=${databaseDir}`, `--listen-addr=127.0.0.1:${databasePort}`, '--telemetry=disable'];
 run(launcher, launcher.endsWith('cpu-exec') ? ['/build/ferretdb', ...dbArgs] : dbArgs, appEnv);
 // The WeKan image is distroless since its Artifact Hub security report: no
 // bash, and a Node.js entrypoint. An older WeKan image keeps its shell one.

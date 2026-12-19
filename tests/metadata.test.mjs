@@ -36,4 +36,5 @@ test('the image requires the upstream capability and database and drops privileg
   assert.match(start, /fs\.chmodSync\(sock, 0o600\)/);
   assert.match(start, /fs\.writeFileSync\(frpConfig, content, \{ mode: 0o600 \}\)/);
   assert.match(start, /randomBytes\(32\)/);
+  assert.match(start, /--state-dir=\$\{databaseDir\}/);
 });

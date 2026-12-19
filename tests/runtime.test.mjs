@@ -3,8 +3,40 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import http from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
-import { backendEnvironment, frpConfiguration } from '../ex_app/runtime.mjs';
+import { backendEnvironment, frpConfiguration, wekanAccount } from '../ex_app/runtime.mjs';
+
+test('reads the unprivileged wekan account without external executables', () => {
+  assert.deepEqual(wekanAccount('root:x:0:0:root:/root:/bin/sh\nwekan:x:999:999:WeKan:/home/wekan:/sbin/nologin\n'),
+    { uid: 999, gid: 999 });
+  for (const passwd of ['', 'wekan:x:0:999::/:/bin/sh', 'wekan:x:999:0::/:/bin/sh',
+    'wekan:x:bad:999::/:/bin/sh', 'wekan:x:999:999::/:/bin/sh\nwekan:x:1:1::/:/bin/sh']) {
+    assert.throws(() => wekanAccount(passwd));
+  }
+});
+
+test('container health check uses the gateway and rejects an unavailable gateway', async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(req.url === '/heartbeat' ? 200 : 404);
+    res.end();
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const env = { ...process.env, APP_HOST: '127.0.0.1', APP_PORT: String(server.address().port) };
+  delete env.HP_SHARED_KEY;
+  const check = () => new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [new URL('../ex_app/healthcheck.mjs', import.meta.url).pathname], { env, stdio: 'ignore' });
+    child.once('error', reject);
+    child.once('exit', resolve);
+  });
+  try {
+    assert.equal(await check(), 0);
+    await new Promise(resolve => server.close(resolve));
+    assert.equal(await check(), 1);
+  } finally {
+    if (server.listening) await new Promise(resolve => server.close(resolve));
+  }
+});
 
 test('only private loopback backends share storage; AppAPI and FRP secrets never reach them', () => {
   const env = backendEnvironment({ nextcloudUrl: 'http://internal/cloud', admins: ['Admin'],
