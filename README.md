@@ -71,6 +71,19 @@ or OIDC setup is needed.
 AppAPI routes require a logged-in Nextcloud user, including public WeKan boards.
 Anonymous sharing outside Nextcloud is not enabled by this package.
 
+## Nextcloud Assistant
+
+When Nextcloud Assistant is enabled, the embedded page offers an Assistant
+button. Select text in WeKan before clicking it to prefill the Assistant form;
+review the input and start the task there. Results are not saved to WeKan
+automatically. Without Assistant, the toolbar is not shown.
+
+The Nextcloud administrator chooses the AI provider. For local processing,
+configure a local provider such as Ollama through Nextcloud's OpenAI/LocalAI
+integration, and verify that no remote provider is selected before submitting
+board data. The Assistant can also use cloud services; the WeKan button does
+not guarantee local processing.
+
 ## Authentication
 
 The gateway validates `EX-APP-ID`, `EX-APP-VERSION` presence and the shared

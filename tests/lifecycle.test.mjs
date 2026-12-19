@@ -96,13 +96,46 @@ test('system-only lifecycle, path prefix and asset handling reject invalid reque
   const document = { readyState: 'complete',
     querySelector: selector => selector === '#content #content' ? { replaceChildren: element => { mounted = element; } } : null,
     createElement: tag => { assert.equal(tag, 'iframe'); return frame; } };
-  vm.runInNewContext(asset, { document, console });
+  vm.runInNewContext(asset, { document, window: {}, console });
   assert.equal(mounted, frame);
   assert.equal(frame.src, '/cloud/exapps/wekan/');
   assert.equal(frame.title, 'WeKan');
   assert.ok(!asset.includes(f.config.secret));
   assert.equal((await f.request('/_nextcloud/health', 'alice')).status, 404);
   assert.equal((await f.request('/')).status, 403);
+});
+
+test('Assistant receives only the explicitly selected WeKan text', async t => {
+  const f = await fixture(t);
+  const asset = await (await f.request('/js/menu.js')).text();
+  const frame = { style: {}, contentDocument: {
+    activeElement: { value: 'private chosen remaining', selectionStart: 8, selectionEnd: 14 },
+    getSelection: () => 'selected visible text',
+  } };
+  const toolbar = { style: {}, appendChild: element => { toolbar.button = element; } };
+  const button = { dataset: {}, addEventListener: (_, listener) => { button.click = listener; } };
+  const mounted = [];
+  const document = { readyState: 'interactive',
+    querySelector: () => ({ replaceChildren: element => { mounted.push(element); },
+      appendChild: element => { mounted.push(element); } }),
+    createElement: tag => ({ iframe: frame, div: toolbar, button })[tag] };
+  let request;
+  let onLoad;
+  const window = { t: (_, text) => text, alert: () => assert.fail('unexpected Assistant error'),
+    addEventListener: (event, listener) => { assert.equal(event, 'load'); onLoad = listener; } };
+  vm.runInNewContext(asset, { document, window, console });
+  assert.equal(mounted[0], frame);
+  assert.equal(mounted.length, 1);
+  window.OCA = { Assistant: { openAssistantForm: options => { request = options; return Promise.resolve(); } } };
+  onLoad();
+  assert.equal(mounted[1], toolbar);
+  assert.equal(request, undefined);
+  button.click();
+  assert.equal(request.appId, 'wekan');
+  assert.equal(request.inputs.input, 'chosen');
+  frame.contentDocument.activeElement = {};
+  button.click();
+  assert.equal(request.inputs.input, 'selected visible text');
 });
 
 test('WebSocket upgrades reject absent auth, wrong origin, system identity and non-DDP paths', async t => {

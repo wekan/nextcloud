@@ -152,6 +152,35 @@ export function createGateway({ config, key, backendPort, isReady, callOcs = (me
     Object.assign(frame.style, { position: 'fixed', top: 'var(--header-height, 50px)', left: '0',
       width: '100%', height: 'calc(100vh - var(--header-height, 50px))', border: '0' });
     container.replaceChildren(frame);
+    const mountAssistant = () => {
+      const assistant = window.OCA?.Assistant;
+      if (typeof assistant?.openAssistantForm !== 'function') return;
+      const offset = 'calc(var(--header-height, 50px) + 44px)';
+      frame.style.top = offset;
+      frame.style.height = 'calc(100vh - ' + offset + ')';
+      const toolbar = document.createElement('div');
+      Object.assign(toolbar.style, { position: 'fixed', top: 'var(--header-height, 50px)', left: '0',
+        width: '100%', height: '44px', display: 'flex', justifyContent: 'end', alignItems: 'center',
+        background: 'var(--color-main-background)' });
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.wekanAssistant = '';
+      button.textContent = window.t('assistant', 'Assistant');
+      button.addEventListener('click', () => {
+        const doc = frame.contentDocument;
+        if (!doc) { window.alert(window.t('assistant', 'Assistant error')); return; }
+        const active = doc.activeElement;
+        const text = typeof active?.selectionStart === 'number'
+          ? active.value.slice(active.selectionStart, active.selectionEnd)
+          : doc.getSelection()?.toString() || '';
+        assistant.openAssistantForm({ appId: 'wekan', taskType: 'core:text2text', inputs: { input: text } })
+          .catch(() => window.alert(window.t('assistant', 'Assistant error')));
+      });
+      toolbar.appendChild(button);
+      container.appendChild(toolbar);
+    };
+    if (document.readyState === 'complete') mountAssistant();
+    else window.addEventListener('load', mountAssistant, { once: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
   else mount();
