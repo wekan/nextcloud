@@ -7,7 +7,9 @@
   The native 32–35 matrix is not a substitute for this container check.
 - Run the native `bash build.sh nextcloud-tests` matrix from the WeKan checkout
   on Linux x86_64 after its documented bootstrap. The Assistant test additionally
-  needs its own configured local provider and fixture.
+  needs its own configured local provider and fixture. On the tested Apple
+  Silicon Mac, Docker x86_64 emulation did not finish the Meteor build, and a
+  minimal Rspack build crashed under QEMU; use a native x86_64 Linux host.
 - The optional Assistant bridge and customized Context Agent currently declare
   Nextcloud 32 only. Test their authentication, permissions, confirmation and
   board creation on newer versions before expanding their version metadata.
