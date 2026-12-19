@@ -27,6 +27,7 @@ USER root
 RUN ["/usr/local/bin/node", "-e", "const fs = require('fs'); fs.statSync('/build/nextcloud-exapp-capability.json'); fs.accessSync('/build/ferretdb', fs.constants.X_OK)"]
 COPY --from=frp /usr/local/bin/frpc /usr/local/bin/frpc
 COPY ex_app /opt/wekan-nextcloud/ex_app
+RUN ["/usr/local/bin/node", "-e", "const fs = require('fs'); const command = '/opt/wekan-nextcloud/ex_app/harp-command.cjs'; fs.chmodSync(command, 0o755); for (const name of ['cat', 'mkdir']) fs.symlinkSync(command, '/usr/local/bin/' + name)"]
 COPY licenses /usr/share/doc/wekan-nextcloud/licenses
 COPY LICENSE /usr/share/doc/wekan-nextcloud/LICENSE
 # Root initializes the AppAPI volume; start.mjs then drops to the wekan UID/GID.

@@ -7,6 +7,27 @@ import http from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
 import { backendEnvironment, frpConfiguration, wekanAccount } from '../ex_app/runtime.mjs';
 
+test('HaRP certificate commands read files and create directories, and report failures', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wekan-harp-commands-'));
+  try {
+    const source = new URL('../ex_app/harp-command.cjs', import.meta.url).pathname;
+    for (const command of ['cat', 'mkdir']) fs.symlinkSync(source, path.join(dir, command));
+    const run = (command, ...args) => execFileSync(process.execPath, [path.join(dir, command), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const file = path.join(dir, 'os-release');
+    fs.writeFileSync(file, 'NAME="Alpine Linux"\n');
+    assert.equal(run('cat', file), 'NAME="Alpine Linux"\n');
+    assert.throws(() => run('cat', path.join(dir, 'missing')));
+    const nested = path.join(dir, 'certs', 'frp');
+    run('mkdir', '-p', nested);
+    run('mkdir', '-p', nested);
+    assert.ok(fs.statSync(nested).isDirectory());
+    assert.throws(() => run('mkdir', file));
+    assert.throws(() => run('mkdir', '-p'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('reads the unprivileged wekan account without external executables', () => {
   assert.deepEqual(wekanAccount('root:x:0:0:root:/root:/bin/sh\nwekan:x:999:999:WeKan:/home/wekan:/sbin/nologin\n'),
     { uid: 999, gid: 999 });

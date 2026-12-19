@@ -28,9 +28,9 @@ Nextcloud sign-in, WeKan's WebSocket connection and session reload passed.
 FRP, other architectures and production deployment still need validation
 before an App Store release.
 
-On Nextcloud 32, HaRP's certificate installer invokes utilities absent from the
-distroless WeKan image, so FRP certificates are not installed. Do not rely on
-FRP deployment until this is resolved. Direct-connect mode avoids FRP and is
+The image supplies Node.js implementations of the file-reading and directory
+creation commands used by HaRP's certificate installer. Full Docker-managed
+FRP deployment still needs validation. Direct-connect mode avoids FRP and is
 for an isolated trusted network; it does not provide FRP's mutual TLS.
 
 ## Requirements
