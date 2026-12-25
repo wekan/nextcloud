@@ -189,7 +189,7 @@ backup restoration. The WeKan repository also provides
 
 App Store signing keys, app registration, supported-version validation and
 production publication remain maintainer tasks. See
-[the release instructions](https://github.com/wekan/wekan/blob/main/docs/Design/Autoupdate/Nextcloud.md).
+[the release instructions](https://wekan.fi/docs/Platforms/FOSS/Container/Docker/Nextcloud/).
 Deck synchronization and file/calendar integrations are separate future work.
 
 ## Protocol references and licenses
@@ -218,7 +218,7 @@ temporarily changes the version ceiling only inside its disposable container;
 it does not establish full Assistant or user-authorization compatibility.
 
 The full native Nextcloud 32–35 browser matrix lives in the parent WeKan checkout:
-[setup, coverage and remaining container checks](https://github.com/wekan/wekan/blob/main/docs/Platforms/FOSS/Container/Docker/Nextcloud/README.md#local-and-deployment-validation).
+[setup, coverage and remaining container checks](https://wekan.fi/docs/Platforms/FOSS/Container/Docker/Nextcloud/#local-and-deployment-validation).
 It uses real AppAPI/HaRP, WeKan and FerretDB under `.tools`, with UI uploads,
 private-board isolation, lifecycle operations, source-built upgrades and full
 volume restore. Published WeKan v12.32 needs the source transport bridge when
